@@ -3046,10 +3046,8 @@ const MACROS = {
 										{"or": [{"macro": "scarecrow_mm"},
 												{"setting": "freeScarecrowMm", "value": true}]}]},
 	"scarecrow_mm": {"and": [{"macro": "can_play_scarecrow_song_mm"},
-							{"or": [{"entrance": "MM_TRADING_POST"},
-									{"entrance": "MM_ASTRAL_OBSERVATORY_FROM_FIELD"},
-									{"entrance": "MM_ASTRAL_OBSERVATORY_FROM_TELESCOPE"},
-									{"entrance": "MM_ASTRAL_OBSERVATORY_FROM_CLOCK_TOWN_EAST"}]}]},
+							{"or": [{"macro": "trading_post"},
+									{"macro": "astral_observatory"}]}]},
 	
 	
 	
