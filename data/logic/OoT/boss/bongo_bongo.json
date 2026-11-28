@@ -1,0 +1,15 @@
+{
+	"div": {
+			"shadow_temple_boss": {"or": [{"entrance": "OOT_BOSS_TEMPLE_SHADOW"},
+										{"macro": "shadow_temple_after_boss"}]},
+			"shadow_temple_after_boss": {"and": [{"macro": "shadow_temple_boss"},
+												{"macro": "can_kill_bongo_bongo_oot"}]}
+			},
+	"loc": {
+			"Shadow Temple Boss HC": {"macro": "shadow_temple_after_boss"},
+			"Shadow Temple Boss": {"macro": "shadow_temple_after_boss"}
+			},
+	"ent": {
+			
+			}
+}

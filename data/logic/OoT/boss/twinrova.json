@@ -1,0 +1,15 @@
+{
+	"div": {
+			"spirit_temple_boss": {"or": [{"entrance": "OOT_BOSS_TEMPLE_SPIRIT"},
+										{"macro": "spirit_temple_after_boss"}]},
+			"spirit_temple_after_boss": {"and": [{"macro": "spirit_temple_boss"},
+												{"macro": "can_kill_twinrova_oot"}]}
+			},
+	"loc": {
+			"Spirit Temple Boss HC": {"macro": "spirit_temple_after_boss"},
+			"Spirit Temple Boss": {"macro": "spirit_temple_after_boss"}
+			},
+	"ent": {
+			
+			}
+}

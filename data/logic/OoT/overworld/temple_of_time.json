@@ -1,0 +1,36 @@
+{
+	"div": {
+			"temple_of_time": {"or": [{"entrance": "OOT_TEMPLE_OF_TIME"},
+									{"entrance": "OOT_WARP_SONG_TEMPLE"},
+									{"entrance": "OOT_SPAWN_ADULT"}]},
+			"sacred_realm": {"and": [{"macro": "temple_of_time"},
+									{"macro": "is_adult_oot"},
+									{"or": [{"song_event": "SONG_EVENT_TEMPLE_OF_TIME"},
+											{"setting": "doorOfTime", "value": "open"}]}]}
+			},
+	"loc": {
+			"Temple of Time Master Sword": {"and": [{"macro": "temple_of_time"},
+													{"macro": "is_child_oot"},
+													{"or": [{"song_event": "SONG_EVENT_TEMPLE_OF_TIME"},
+															{"setting": "doorOfTime", "value": "open"}]}]},
+			"Temple of Time Sheik Song": {"and": [{"macro": "temple_of_time"},
+												{"macro": "is_adult_oot"},
+												{"macro": "has_soul_sheik"},
+												{"macro": "has_forest_medallion"},
+												{"or": [{"song_event": "SONG_EVENT_TEMPLE_OF_TIME"},
+														{"setting": "doorOfTime", "value": "open"}]}]},
+			"Temple of Time Light Arrows": {"and": [{"macro": "temple_of_time"},
+													{"macro": "is_adult_oot"},
+													{"macro": "has_soul_sheik"},
+													{"macro": "has_soul_zelda"},
+													{"or": [{"and": [{"setting": "lacs", "value": "vanilla"},
+																	{"macro": "has_shadow_medallion"},
+																	{"macro": "has_spirit_medallion"}]},
+															{"and": [{"setting": "lacs", "value": "custom"},
+																	{"macro": "has_lacs_requirements"}]}]}]},
+			"Temple of Time Medallion": {"macro": "sacred_realm"}
+			},
+	"ent": {
+			"Temple of Time → Market (Temple Side)": {"macro": "temple_of_time"}
+			}
+}
