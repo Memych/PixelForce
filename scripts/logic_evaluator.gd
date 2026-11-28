@@ -1651,13 +1651,19 @@ func _try_activate_marker(m: String, world: int, queue: Array, processed: Dictio
 	processed[m] = true
 	var marker_ages: Dictionary = {}
 	if rule.has("logic"):
-		var eval_ctx := {"commit": false, "deps": {}, "local": {},
-			"div_body": true, "no_age_transfer": true,
-			"explicit_tt": bool(ctx.get("explicit_tt", false))}
-		if _evaluate_logic_by_age(rule["logic"], world, "child", eval_ctx, logic_blur):
-			marker_ages["child"] = true
-		if _evaluate_logic_by_age(rule["logic"], world, "adult", eval_ctx, logic_blur):
-			marker_ages["adult"] = true
+		if not _contains_macro(rule["logic"], "is_child_oot") \
+			and not _contains_macro(rule["logic"], "is_adult_oot") \
+			and not _contains_macro(rule["logic"], "is_child_mm") \
+			and not _contains_macro(rule["logic"], "is_adult_mm"):
+			marker_ages = {"child": true, "adult": true}
+		else:
+			var eval_ctx := {"commit": false, "deps": {}, "local": {},
+				"div_body": true, "no_age_transfer": true,
+				"explicit_tt": bool(ctx.get("explicit_tt", false))}
+			if _evaluate_logic_by_age(rule["logic"], world, "child", eval_ctx, logic_blur):
+				marker_ages["child"] = true
+			if _evaluate_logic_by_age(rule["logic"], world, "adult", eval_ctx, logic_blur):
+				marker_ages["adult"] = true
 	if marker_ages.is_empty():
 		marker_ages = {"child": true, "adult": true}
 	for e_variant in _marker_entr_codes.get(m, []):
