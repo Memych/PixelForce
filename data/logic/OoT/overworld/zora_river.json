@@ -373,6 +373,7 @@
 			"Zora River Butterfly Near Waterfall 3": {"and": [{"macro": "zora_river"},
 															{"macro": "is_child_oot"},
 															{"macro": "can_use_butterflies_oot"}]},
+			"Zora River Rock Ground": {"macro": "zora_river"},
 			"Zora River Rock Water 1": {"and": [{"macro": "zora_river"},
 												{"or": [{"macro": "is_adult_oot"},
 														{"macro": "has_iron_boots_oot"},
