@@ -14886,7 +14886,7 @@
 				  "Southern Swamp Rupee 2"],
 	"region": "Southern Swamp", "subregion": "Southern Swamp",
 	"x": 763, "y": 233, "size": 32,
-	"image": "res://images/rupees/green.png", "overlay_image": ""},
+	"image": "res://images/rupees/green.png", "overlay_image": "res://images/marks_cond/cursed.png"},
 	
 	{"game": "MM", "marker_name": "Hive",
 	"locations": ["Southern Swamp Hive"],
