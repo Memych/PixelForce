@@ -934,6 +934,7 @@
 																{"macro": "has_master_sword_oot"},
 																{"macro": "has_biggoron_sword_oot"},
 																{"macro": "has_great_fairy_sword_oot"},
+																{"not": [{"macro": "has_soul_skulltulas_oot"}]},
 																{"and": [{"setting": "OOT_FOREST_MQ_STAND_IN_FRONT_OF_LOBBY_SKULLTULA", "value": true},
 																		{"or": [{"macro": "has_bombchu_oot"},
 																				{"macro": "has_megaton_hammer_oot"},
