@@ -17,14 +17,15 @@ A comprehensive tracker for the **Ocarina of Time / Majora's Mask** ([OoTMM](htt
 
 ## Features
 
-- 📍 **5500+ locations** tracked across both OoT and MM worlds
-- 🗺️ **Interactive map** with region markers, entrances, and quick-jump navigation
+- 📍 **5400+ locations** tracked across both OoT and MM worlds
+- 🗺️ **Interactive map** with region markers, entrance markers, and quick-jump navigation
 - 🎒 **Item tracker** with progressive counters for equipment, bottles, songs, masks, keys, and tokens
-- ⚙️ **Settings panel** mirroring OoTMM randomizer options
+- ⚙️ **Settings panel** mirroring OoTMM randomizer options (JP layouts, MQ dungeons, song events, souls, rusty keys, clocks, shop prices and more)
 - 🤖 **AutoTracker** support via WebSocket and TCP memory reading
-- 💾 **Save/Load** progress and spoiler log parsing
-- 🌍 **Multi-world** support
+- 💾 **Save/Load** progress and spoiler log parsing (settings, entrances, song events, special conditions)
+- 🌍 **Multi-world** support with per-world reachability caches
 - 🔍 **Advanced filters** (by world, game, checked status, reachability)
+- ⏳ **Age & time-aware logic** — child/adult reachability, OoT day/night, MM three-day cycle, time-travel age blur
 
 ## Tabs Overview
 
@@ -45,9 +46,11 @@ Visual map of all regions from both games with interactive markers.
 
 - **Region tree** — navigate to any region (Kokiri Forest, Clock Town, Water Temple, etc.)
 - **Map images** — high-quality room/region maps loaded from `region_maps.json`
-- **Markers** — location markers (chests, NPCs, etc.) and entrance markers (portals, doors)
+- **Markers** — location markers (chests, NPCs, etc.) with reachable-count digits
+- **Entrance markers** — shuffle-aware portals/doors with "Leads to / Comes from" navigation
+- **Quick Jump** — instant navigation to spawns, warp songs, owl statues, wallmasters (MQ-aware) and telescopes
+- **JP & MQ awareness** — markers and subregions follow JP-layout and Master Quest settings
 - **Zoom & Pan** — mouse wheel to zoom, drag to pan
-- **Quick Jump** — instant navigation to any entrance
 - **Filters** — show/hide by status (unchecked, available, unreachable) and logic reachability
 - **Counters** — each region shows `[collected/available/total]`
 
@@ -58,9 +61,9 @@ Visual item tracker with progressive counters for all collectibles.
 - **Equipment** — swords, shields, tunics, boots, tools (bow, hookshot, bombs, etc.)
 - **Health & Magic** — heart containers, heart pieces, magic meter upgrades
 - **Bottles** — track bottle contents (milk, fairies, bugs, fish, etc.)
-- **Songs** — OoT and MM songs with progressive counters
+- **Songs** — OoT and MM songs with progressive counters (notes mode supported)
 - **Masks** — all transformation and regular masks
-- **Keys** — dungeon keys, boss keys, silver rupees, skull tokens, stray fairies
+- **Keys** — dungeon keys, boss keys, silver rupees, skull tokens, stray fairies, rusty keys
 - **Upgrades** — wallets, scales, strength, ammo upgrades
 - **Color-coded panels** — each category has its own visual panel
 
@@ -84,7 +87,7 @@ Automatically track game state by connecting to an emulator or randomizer daemon
 ## Troubleshooting & Known Limitations
 
 ### ⚠️ Performance & Minor Lag
-- **Initial Load & Filtering**: The tracker processes over 5,500 locations and evaluates complex logic graphs in real-time. You may experience brief freezes when loading a large spoiler log, switching map regions, or applying advanced filters (e.g., "Reachable"). This is expected behavior and depends on your system's CPU.
+- **Initial Load & Filtering**: The tracker processes over 5,400 locations and evaluates complex logic graphs in real-time. You may experience brief freezes when loading a large spoiler log, switching map regions, or applying advanced filters (e.g., "Reachable"). Reachability is computed asynchronously, so short stale states are expected and depend on your system's CPU.
 - **Rapid UI Updates**: Checking/unchecking locations in rapid succession might cause slight UI delays as counters and logic states recalculate across the entire graph.
 
 ### 🔌 AutoTracker Disconnects
@@ -93,7 +96,7 @@ Automatically track game state by connecting to an emulator or randomizer daemon
 - **Memory Address Shifts**: Major updates to the emulator or the randomizer may change memory addresses, temporarily breaking the TCP reader until the tracker is updated.
 
 ### 🧠 Logic Inaccuracies
-- **Version Mismatch**: The tracker's logic rules (`access_rules_*.json` and `logic_macros.gd`) and data files are synced to the current **build-dev** branch of OoTMM, not to stable releases (`v32`, `v33`, ...). Stable builds use different logic/data, so "Reachable"/"Unreachable" states and spoiler-log parsing can be inaccurate unless you're running a matching build-dev version.
+- **Version Mismatch**: The tracker's logic rules (`data/logic/**/*.json`, `logic_macros.gd`, `logic_evaluator.gd`) are synced to the current **build-dev** branch of OoTMM, not to stable releases (`v32`, `v33`, ...). Stable builds use different logic/data, so "Reachable"/"Unreachable" states and spoiler-log parsing can be inaccurate unless you're running a matching build-dev version.
 - **Edge Cases**: Highly specific interactions involving multi-world item dependencies or obscure glitch combinations might not be perfectly mirrored in the tracker's logic evaluator.
 
 ### 📄 Spoiler Log Parsing
@@ -117,10 +120,3 @@ Automatically track game state by connecting to an emulator or randomizer daemon
    ```bash
    git clone https://github.com/Memych/PixelForce.git
    cd PixelForce
-
-## Credits
-
-- **OoTMM Randomizer** — [OoTMM/OoTMM](https://github.com/OoTMM/OoTMM)
-- **OoTMM Multiplayer Client** (AutoTracker daemon) — [OoTMM/multiplayer](https://github.com/OoTMM/multiplayer)
-- **Godot Engine** — [godotengine.org](https://godotengine.org/)
-- **Fonts** — MegaMan10Regular, FOT-ChiaroStd-B
