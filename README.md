@@ -120,3 +120,5 @@ Automatically track game state by connecting to an emulator or randomizer daemon
    ```bash
    git clone https://github.com/Memych/PixelForce.git
    cd PixelForce
+2. Open project.godot in Godot 4.x (Project Manager → Import)
+3. Press F5 to run, or use an export preset to build PixelForce_OoTMMTracker.exe
