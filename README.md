@@ -123,7 +123,7 @@ Automatically track game state by connecting to an emulator or randomizer daemon
 2. Open project.godot in Godot 4.x (Project Manager → Import)
 3. Press F5 to run, or use an export preset to build PixelForce_OoTMMTracker.exe
 
-##Credits
+## Credits
 
 - OoTMM Randomizer — [OoTMM/OoTMM](https://github.com/OoTMM/OoTMM?spm=a2ty_o01.29997173.0.0.6d80c92125ZyHA)
 - OoTMM Multiplayer Client (AutoTracker daemon) — [OoTMM/multiplayer](https://github.com/OoTMM/multiplayer?spm=a2ty_o01.29997173.0.0.6d80c92125ZyHA)
