@@ -666,7 +666,7 @@
 	"exit": ["OOT_MARKET_FROM_BOMBCHU_SHOP"],
 	"region": "Market", "subregion": "Market",
 	"x": 96, "y": 598, "size": 32,
-	"image": "res://images/marks/entrances/interior.png", "overlay_image": "res://images/marks_cond/child.png"},
+	"image": "res://images/marks/entrances/interior.png", "overlay_image": ""},
 	
 	{"game": "OoT", "marker_name": "Market → Bombchu Bowling",
 	"entrance": ["OOT_BOMBCHU_BOWLING"],
@@ -680,7 +680,7 @@
 	"exit": ["OOT_MARKET_FROM_ALLEY_HOUSE"],
 	"region": "Market", "subregion": "Market",
 	"x": 112, "y": 35, "size": 32,
-	"image": "res://images/marks/entrances/interior.png", "overlay_image": "res://images/marks_cond/child.png"},
+	"image": "res://images/marks/entrances/interior.png", "overlay_image": ""},
 	
 	
 	
@@ -1203,7 +1203,7 @@
 	"exit": ["OOT_MOUNTAIN_TRAIL_FROM_DODONGO_CAVERN"],
 	"region": "Death Mountain Trail", "subregion": "Death Mountain Trail - Bottom",
 	"x": 63, "y": 331, "size": 32,
-	"image": "res://images/marks/entrances/overworld.png", "overlay_image": ""},
+	"image": "res://images/marks/entrances/dungeon.png", "overlay_image": ""},
 	
 	
 	
@@ -1583,7 +1583,7 @@
 	"exit": ["OOT_LAKE_HYLIA_FROM_ZORA_DOMAIN"],
 	"region": "Lake Hylia", "subregion": "Lake Hylia",
 	"x": 682, "y": 638, "size": 32,
-	"image": "res://images/marks/entrances/overworld.png", "overlay_image": "res://images/marks_cond/child.png"},
+	"image": "res://images/marks/entrances/overworld.png", "overlay_image": ""},
 	
 	{"game": "OoT", "marker_name": "Lake Hylia → Water Temple",
 	"entrance": ["OOT_TEMPLE_WATER"],
@@ -3487,7 +3487,7 @@
 	"x": 551, "y": 84, "size": 32,
 	"image": "res://images/marks/entrances/dungeon.png", "overlay_image": ""},
 	
-	{"game": "MM", "marker_name": "Great Bay Coast → Oceam Spider House",
+	{"game": "MM", "marker_name": "Great Bay Coast → Ocean Spider House",
 	"entrance": ["MM_SPIDER_HOUSE_OCEAN"],
 	"exit": ["MM_GREAT_BAY_FROM_SPIDER_HOUSE"],
 	"region": "Great Bay Coast", "subregion": "Great Bay Coast",
