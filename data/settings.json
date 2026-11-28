@@ -2708,6 +2708,10 @@
 	"visible_if": {"games": ["ootmm", "oot"]},
 	"default": false},
 	
+	{"key": "OOT_FOREST_MQ_STAND_IN_FRONT_OF_LOBBY_SKULLTULA", "name": "Stand in front of Forest MQ Lobby Skulltula", "category": "tricks", "type": "boolean",
+	"visible_if": {"games": ["ootmm", "oot"]},
+	"default": false},
+	
 	{"key": "OOT_FOREST_MQ_CLIMBING_BLOCK_ROOM_TWIST_SWITCH_EARLY", "name": "Hit/Reach the Forest MQ Twisting Switch While It Is Blocked", "category": "tricks", "type": "boolean",
 	"visible_if": {"games": ["ootmm", "oot"]},
 	"default": false},
@@ -2721,6 +2725,10 @@
 	"default": false},
 	
 	{"key": "OOT_FIRE_TEMPLE_BOSS_DOOR_ROLL_JUMP", "name": "Roll Jump to Fire Temple Boss Door", "category": "tricks", "type": "boolean",
+	"visible_if": {"games": ["ootmm", "oot"]},
+	"default": false},
+	
+	{"key": "OOT_GV_ROCKS_WATER_BOMB_DROP", "name": "Gerudo Valley Underwater Rocks with Bombs", "category": "tricks", "type": "boolean",
 	"visible_if": {"games": ["ootmm", "oot"]},
 	"default": false},
 	
@@ -3075,6 +3083,10 @@
 	"default": false},
 	
 	{"key": "GLITCH_OOT_BROKEN_STICK", "name": "Broken Deku Stick (OoT)", "category": "glitches", "type": "boolean",
+	"visible_if": {"games": ["ootmm", "oot"]},
+	"default": false},
+	
+	{"key": "GLITCH_OOT_SKULLTULA_ELEVATOR", "name": "Skulltula Elevator (OoT)", "category": "glitches", "type": "boolean",
 	"visible_if": {"games": ["ootmm", "oot"]},
 	"default": false},
 	
