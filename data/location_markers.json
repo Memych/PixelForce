@@ -105,7 +105,7 @@
 				  "Kokiri Forest Grass Adult 09",
 				  "Kokiri Forest Grass Adult 10",
 				  "Kokiri Forest Grass Adult 11",
-				  "Kokiri Forest Grass Adult 12",],
+				  "Kokiri Forest Grass Adult 12"],
 	"region": "Kokiri Forest", "subregion": "Kokiri Forest",
 	"x": 1069, "y": 552, "size": 32,
 	"image": "res://images/marks/grass.png", "overlay_image": "res://images/marks_cond/adult.png"},
