@@ -12,7 +12,7 @@
 			"lon_lon_ranch_house": {"entrance": "OOT_HOUSE_LON_LON"},
 			"lon_lon_ranch_house_room": {"and": [{"macro": "lon_lon_ranch_house"},
 												{"macro": "has_rusty_key_malon_room"}]},
-			"lon_lon_ranch_grotto": {"entrance": "OOT_GROTTO_SCRUBS3_RANCH"},
+			"lon_lon_ranch_grotto": {"entrance": "OOT_GROTTO_SCRUBS3_RANCH"}
 			},
 	"loc": {
 			"Lon Lon Ranch Malon Song": {"and": [{"macro": "lon_lon_ranch"},
