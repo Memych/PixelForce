@@ -4798,5 +4798,5 @@
 				"location_checked": "Tingle Map Clock Town"},
 	"disabled_if": {"priceMmTingle": ["vanilla", "affordable"]},
 	"disabled_value": {"vanilla": 40, "affordable": 10},
-	"default": 40},
+	"default": 40}
 ]
