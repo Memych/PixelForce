@@ -993,7 +993,7 @@
 														{"name": "5 Deku Sticks", "mode": "base"},
 														{"name": "10 Deku Sticks", "mode": "base"},
 														{"name": "5 Deku Sticks (MM)", "mode": "base"},
-														{"name": "10 Deku Sticks (MM)", "mode": "base"},],
+														{"name": "10 Deku Sticks (MM)", "mode": "base"}],
 	"image": "res://images/items/stick.png", "placeholder": "res://images/item_tracker/placeholders/item_stick.png",
 	"x": 396, "y": 60, "size": 32,
 	"type": "progressive", "max": 3, "default_max": 3,
