@@ -1064,7 +1064,7 @@
 																							{"macro": "is_child_oot"}]},
 																					{"and": [{"macro": "has_hylian_shield_oot"},
 																							{"macro": "is_adult_oot"}]},
-																					{"macro": "has_mirror_shield_oot"},]},
+																					{"macro": "has_mirror_shield_oot"}]},
 																			{"or": [{"macro": "has_kokiri_sword_oot"},
 																					{"macro": "has_master_sword_oot"},
 																					{"macro": "has_biggoron_sword_oot"},
