@@ -1,0 +1,15 @@
+{
+	"div": {
+			"fire_temple_boss": {"or": [{"entrance": "OOT_BOSS_TEMPLE_FIRE"},
+										{"macro": "fire_temple_after_boss"}]},
+			"fire_temple_after_boss": {"and": [{"macro": "fire_temple_boss"},
+											{"macro": "can_kill_volvagia_oot"}]}
+			},
+	"loc": {
+			"Fire Temple Boss Container": {"macro": "fire_temple_after_boss"},
+			"Fire Temple Boss": {"macro": "fire_temple_after_boss"}
+			},
+	"ent": {
+			
+			}
+}

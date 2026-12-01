@@ -1,0 +1,46 @@
+{
+	"div": {
+			"deku_shrine": {"entrance": "MM_DEKU_SHRINE"},
+			"deku_shrine_main": {"and": [{"macro": "deku_shrine"},
+										{"macro": "deku_shrine_opened"}]},
+			"deku_shrine_end": {"macro": "deku_shrine_main"}
+			},
+	"loc": {
+			"Deku Shrine Pot 1": {"macro": "deku_shrine_main"},
+			"Deku Shrine Pot 2": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 01": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 02": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 03": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 04": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 05": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 06": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 07": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 08": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 09": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 10": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 11": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 12": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 13": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 14": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 15": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 16": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 17": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 18": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 19": {"macro": "deku_shrine_main"},
+			"Deku Shrine Rupee Main 20": {"macro": "deku_shrine_main"},
+			"Deku Shrine Mask of Scents": {"macro": "deku_shrine_end"},
+			"Deku Shrine Rupee End 01": {"macro": "deku_shrine_end"},
+			"Deku Shrine Rupee End 02": {"macro": "deku_shrine_end"},
+			"Deku Shrine Rupee End 03": {"macro": "deku_shrine_end"},
+			"Deku Shrine Rupee End 04": {"macro": "deku_shrine_end"},
+			"Deku Shrine Rupee End 05": {"macro": "deku_shrine_end"},
+			"Deku Shrine Rupee End 06": {"macro": "deku_shrine_end"},
+			"Deku Shrine Rupee End 07": {"macro": "deku_shrine_end"},
+			"Deku Shrine Rupee End 08": {"macro": "deku_shrine_end"},
+			"Deku Shrine Rupee End 09": {"macro": "deku_shrine_end"},
+			"Deku Shrine Rupee End 10": {"macro": "deku_shrine_end"}
+			},
+	"ent": {
+			"Deku Shrine → Deku Palace": {"macro": "deku_shrine"}
+			}
+}

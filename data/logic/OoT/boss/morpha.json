@@ -1,0 +1,15 @@
+{
+	"div": {
+			"water_temple_boss": {"or": [{"entrance": "OOT_BOSS_TEMPLE_WATER"},
+										{"macro": "water_temple_after_boss"}]},
+			"water_temple_after_boss": {"and": [{"macro": "water_temple_boss"},
+												{"macro": "can_kill_morpha_oot"}]}
+			},
+	"loc": {
+			"Water Temple Boss HC": {"macro": "water_temple_after_boss"},
+			"Water Temple Boss": {"macro": "water_temple_after_boss"}
+			},
+	"ent": {
+			
+			}
+}

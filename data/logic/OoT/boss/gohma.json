@@ -1,0 +1,31 @@
+{
+	"div": {
+			"deku_tree_boss": {"or": [{"entrance": "OOT_BOSS_DEKU_TREE"},
+									{"macro": "deku_tree_after_boss"}]},
+			"deku_tree_after_boss": {"and": [{"macro": "deku_tree_boss"},
+											{"macro": "can_kill_queen_gohma_oot"}]}
+			},
+	"loc": {
+			"Deku Tree Boss Grass 1": {"and": [{"macro": "deku_tree_boss"},
+											{"macro": "can_cut_grass_oot"}]},
+			"Deku Tree Boss Grass 2": {"and": [{"macro": "deku_tree_boss"},
+											{"macro": "can_cut_grass_oot"}]},
+			"Deku Tree Boss Grass 3": {"and": [{"macro": "deku_tree_boss"},
+											{"macro": "can_cut_grass_oot"}]},
+			"Deku Tree Boss Grass 4": {"and": [{"macro": "deku_tree_boss"},
+											{"macro": "can_cut_grass_oot"}]},
+			"Deku Tree Boss Grass 5": {"and": [{"macro": "deku_tree_boss"},
+											{"macro": "can_cut_grass_oot"}]},
+			"Deku Tree Boss Grass 6": {"and": [{"macro": "deku_tree_boss"},
+											{"macro": "can_cut_grass_oot"}]},
+			"Deku Tree Boss Grass 7": {"and": [{"macro": "deku_tree_boss"},
+											{"macro": "can_cut_grass_oot"}]},
+			"Deku Tree Boss Grass 8": {"and": [{"macro": "deku_tree_boss"},
+											{"macro": "can_cut_grass_oot"}]},
+			"Deku Tree Boss Container": {"macro": "deku_tree_after_boss"},
+			"Deku Tree Boss": {"macro": "deku_tree_after_boss"}
+			},
+	"ent": {
+			
+			}
+}
