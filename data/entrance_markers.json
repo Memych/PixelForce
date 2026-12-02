@@ -2992,7 +2992,7 @@
 	"exit": ["MM_GROTTO_GENERIC_WOODS"],
 	"region": "Woods of Mystery", "subregion": "Open Grotto",
 	"x": 641, "y": 504, "size": 32,
-	"image": "res://images/marks/entrances/grotto.png", "overlay_image": ""},
+	"image": "res://images/marks/entrances/overworld.png", "overlay_image": ""},
 	
 	
 	
