@@ -597,7 +597,7 @@
 	 "type": "toggle", "shared_key": "sharedHylianShield", "progressive_group": "shields_oot", "progressive_index": 2, "progressive_setting": "progressiveShieldsOot", "progressive_modes": ["separate", "progressive"],
 	"cond": {"games": ["ootmm", "oot"]}},
 	
-	{"panel": "equipment", "name": "Hero Shield (OoT)", "item": ["Hero Shield (OoT)", "Hero Shield", "Progressive Shield (OoT)", "Progressive Shield"],
+	{"panel": "equipment", "name": "Hero's Shield (OoT)", "item": ["Hero's Shield (OoT)", "Hero's Shield", "Progressive Shield (OoT)", "Progressive Shield"],
 	"image": "res://images/equipment/hero_shield.png", "placeholder": "res://images/item_tracker/placeholders/equipment_shield_mm.png",
 	"x": 188, "y": 100, "size": 32,
 	 "type": "toggle", "shared_key": "sharedHeroShield", "progressive_group": "shields_oot", "progressive_index": 2, "progressive_setting": "progressiveShieldsOot", "progressive_modes": ["separate", "progressive"],
@@ -617,7 +617,7 @@
 	"cond": {"games": ["ootmm", "mm"],
 			"dekuShieldMm": true}},
 	
-	{"panel": "equipment", "name": "Hero Shield (MM)", "item": ["Hero Shield (MM)", "Hero Shield", "Progressive Shield (MM)", "Progressive Shield"],
+	{"panel": "equipment", "name": "Hero's Shield (MM)", "item": ["Hero's Shield (MM)", "Hero's Shield", "Progressive Shield (MM)", "Progressive Shield"],
 	"image": "res://images/equipment/hero_shield.png", "placeholder": "res://images/item_tracker/placeholders/equipment_shield_mm.png",
 	"x": 328, "y": 100, "size": 32,
 	"type": "toggle", "shared_key": "sharedHeroShield", "progressive_group": "shields_mm", "progressive_index": 2, "progressive_setting": "progressiveShieldsMm", "progressive_modes": ["separate", "progressive"],
