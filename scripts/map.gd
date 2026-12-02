@@ -173,6 +173,8 @@ var _sweep_queued: bool = false
 
 var _entrance_marker_state_cache: Dictionary = {}
 var _quick_jump_state_cache: Dictionary = {}
+var _entrance_marker_last_shown: Dictionary = {}
+var _quick_jump_last_shown: Dictionary = {}
 
 var _main_node_cache: Node = null
 
@@ -1507,20 +1509,15 @@ func update_from_log_data(log_info: Dictionary, all_data: Array, worlds_count: i
 	_all_data = all_data
 	_cached_first_elem = all_data[0] if not all_data.is_empty() else null
 	_worlds_count = worlds_count
-
 	_build_location_cache()
 	update_world_filter(worlds_count)
-
 	var main_node = _get_main_node()
 	if main_node and main_node.has_method("get_log_data"):
 		_has_entrance_data = not main_node.get_log_data().is_empty()
-
 	_register_all_quick_jump_codes()
-
 	_sync_data_from_main()
 	LogicEvaluator.invalidate_entrance_shuffle()
 	LogicEvaluator.clear_cache(true)
-
 	_loc_reach_cache.clear()
 	_filled_worlds.clear()
 	_force_reeval_keys.clear()
@@ -1528,20 +1525,16 @@ func update_from_log_data(log_info: Dictionary, all_data: Array, worlds_count: i
 	_loc_reach_have_any = false
 	_entrance_marker_state_cache.clear()
 	_quick_jump_state_cache.clear()
-
+	_entrance_marker_last_shown.clear()
+	_quick_jump_last_shown.clear()
 	_markers_need_rebuild = true
 	_entrance_markers_need_rebuild = true
-
 	_update_markers()
-
 	LogicEvaluator.build_static_graph()
-
 	for w in range(1, _worlds_count + 1):
 		LogicEvaluator.ensure_reach(w)
-
 	_rebuild_counts_from_cache()
 	_apply_all_progress_texts()
-
 	request_counters_update()
 	_post_load_refresh()
 
@@ -1621,18 +1614,17 @@ func _start_async_counters() -> void:
 		return
 	if not _cache_built:
 		_build_location_cache()
-
 	LogicEvaluator.build_static_graph()
-
 	_sweep_id += 1
 	var my_id: int = _sweep_id
-
 	for w in range(1, _worlds_count + 1):
 		if not LogicEvaluator.is_reach_prepared(w):
 			LogicEvaluator.request_reach_compute(w, _on_reach_ready)
-
+	if LogicEvaluator.is_reach_prepared(_current_world_filter):
+		await _fill_marker_states_async(my_id)
+		if my_id != _sweep_id or not is_visible_in_tree():
+			return
 	var completed: bool = await _fill_all_caches_async(my_id)
-
 	if completed and my_id == _sweep_id and is_visible_in_tree():
 		_rebuild_counts_from_cache()
 		_apply_all_progress_texts()
@@ -1643,11 +1635,12 @@ func _start_async_counters() -> void:
 func _on_reach_ready() -> void:
 	if not is_visible_in_tree():
 		return
-
 	_loc_reach_stale = true
 	_entrance_marker_state_cache.clear()
 	_quick_jump_state_cache.clear()
-
+	if LogicEvaluator.is_reach_prepared(_current_world_filter):
+		_refresh_entrance_markers_from_cache()
+		_refresh_quick_jump_from_cache()
 	request_counters_update()
 
 func _fill_all_caches_async(sweep_id: int) -> bool:
@@ -1730,27 +1723,19 @@ func _fill_all_caches_async(sweep_id: int) -> bool:
 func _fill_marker_states_async(sweep_id: int) -> bool:
 	if not _has_entrance_data:
 		return true
-
 	var last_yield: int = Time.get_ticks_msec()
-	var prepared: bool = LogicEvaluator.is_reach_prepared(_current_world_filter)
-
 	for container in _entrance_marker_buttons:
 		if not is_instance_valid(container):
 			continue
-
 		var marker: Dictionary = container.get_meta("marker_data", {})
 		var marker_name: String = str(marker.get("marker_name", "")).strip_edges()
 		if marker_name == "":
 			continue
-
 		var key: String = "%d|%s" % [_current_world_filter, marker_name]
-
 		if _entrance_marker_state_cache.has(key):
 			continue
-
-		if not prepared:
-			continue
-
+		if not LogicEvaluator.is_reach_prepared(_current_world_filter):
+			break
 		var now: int = Time.get_ticks_msec()
 		if now - last_yield > 6:
 			_refresh_entrance_markers_from_cache()
@@ -1758,25 +1743,18 @@ func _fill_marker_states_async(sweep_id: int) -> bool:
 			last_yield = Time.get_ticks_msec()
 			if sweep_id != _sweep_id or not is_visible_in_tree():
 				return false
-
 		_entrance_marker_state_cache[key] = LogicEvaluator.is_marker_reachable(marker_name, _current_world_filter)
-
 	for panel in _quick_jump_buttons:
 		if not is_instance_valid(panel):
 			continue
-
 		var qj_name: String = str(panel.get_meta("qj_name", ""))
 		if qj_name == "":
 			continue
-
 		var key: String = "%d|%s" % [_current_world_filter, qj_name]
-
 		if _quick_jump_state_cache.has(key):
 			continue
-
-		if not prepared:
-			continue
-
+		if not LogicEvaluator.is_reach_prepared(_current_world_filter):
+			break
 		var now: int = Time.get_ticks_msec()
 		if now - last_yield > 6:
 			_refresh_quick_jump_from_cache()
@@ -1784,12 +1762,9 @@ func _fill_marker_states_async(sweep_id: int) -> bool:
 			last_yield = Time.get_ticks_msec()
 			if sweep_id != _sweep_id or not is_visible_in_tree():
 				return false
-
 		_quick_jump_state_cache[key] = LogicEvaluator.is_quick_jump_reachable(qj_name, _current_world_filter)
-
 	_refresh_entrance_markers_from_cache()
 	_refresh_quick_jump_from_cache()
-
 	return true
 
 func _update_markers() -> void:
@@ -2156,28 +2131,26 @@ func refresh_location_markers_visibility() -> void:
 func _refresh_entrance_markers_from_cache() -> void:
 	if _entrance_marker_buttons.is_empty():
 		return
-
-	var prepared: bool = LogicEvaluator.is_reach_prepared(_current_world_filter)
-
 	for container in _entrance_marker_buttons:
 		if not is_instance_valid(container):
 			continue
-
 		var marker: Dictionary = container.get_meta("marker_data", {})
 		var marker_name: String = str(marker.get("marker_name", "")).strip_edges()
 		var key: String = "%d|%s" % [_current_world_filter, marker_name]
-
 		var reachable: bool = false
 		var known: bool = false
-
 		if _entrance_marker_state_cache.has(key):
 			reachable = bool(_entrance_marker_state_cache[key])
 			known = true
-		elif prepared:
+		elif LogicEvaluator.is_reach_prepared(_current_world_filter):
 			reachable = LogicEvaluator.is_marker_reachable(marker_name, _current_world_filter)
 			_entrance_marker_state_cache[key] = reachable
 			known = true
-
+		elif _entrance_marker_last_shown.has(key):
+			reachable = bool(_entrance_marker_last_shown[key])
+			known = true
+		if known:
+			_entrance_marker_last_shown[key] = reachable
 		if _current_logic_filter == 0:
 			container.visible = true
 			container.modulate.a = 1.0 if reachable else (0.6 if not known else 0.3)
@@ -2194,30 +2167,27 @@ func refresh_entrance_markers_visibility() -> void:
 func _refresh_quick_jump_from_cache() -> void:
 	if not _quick_jump_container or not _has_entrance_data:
 		return
-
 	if _quick_jump_buttons.is_empty():
 		_build_quick_jump_buttons()
-
-	var prepared: bool = LogicEvaluator.is_reach_prepared(_current_world_filter)
-
 	for panel in _quick_jump_buttons:
 		if not is_instance_valid(panel):
 			continue
-
 		var qj_name: String = str(panel.get_meta("qj_name", ""))
 		var key: String = "%d|%s" % [_current_world_filter, qj_name]
-
 		var reachable: bool = false
 		var known: bool = false
-
 		if _quick_jump_state_cache.has(key):
 			reachable = bool(_quick_jump_state_cache[key])
 			known = true
-		elif prepared:
+		elif LogicEvaluator.is_reach_prepared(_current_world_filter):
 			reachable = LogicEvaluator.is_quick_jump_reachable(qj_name, _current_world_filter)
 			_quick_jump_state_cache[key] = reachable
 			known = true
-
+		elif _quick_jump_last_shown.has(key):
+			reachable = bool(_quick_jump_last_shown[key])
+			known = true
+		if known:
+			_quick_jump_last_shown[key] = reachable
 		if _current_logic_filter == 0:
 			panel.visible = true
 			panel.modulate.a = 1.0 if reachable else (0.6 if not known else 0.3)
