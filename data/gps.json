@@ -1188,7 +1188,20 @@
 			"map": "MM|The Moon|Link Trial"},
 			{"name": "Majora's Lair",
 			"div": {"macro": "moon_boss"},
-			"map": "MM|The Moon|Majora's Lair"}
+			"map": "MM|The Moon|Majora's Lair"},
+			
+			{"name": "Curiosity Shop Telescope",
+			"div": {"macro": "curiosity_shop_telescope"},
+			"map": "MM|Clock Town|Curiosity Shop/Kafei's Hideout",
+			"hidden": true},
+			{"name": "Astral Observatory Telescope",
+			"div": {"macro": "astral_observatory_telescope"},
+			"map": "MM|Termina Field|Termina Field",
+			"hidden": true},
+			{"name": "Pirate's Fortress Telescope",
+			"div": {"macro": "pirate_fortress_telescope"},
+			"map": "MM|Pirate's Fortress|Exterior",
+			"hidden": true}
 	],
 	"quickjump": [{"name": "Child Spawn",
 				"type": "teleport"},
