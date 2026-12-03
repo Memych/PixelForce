@@ -366,7 +366,7 @@
 												{"or": [{"macro": "swamp_back"},
 														{"macro": "swamp_front"}]},
 												{"macro": "has_pictograph_box"}]}]}]},
-			"swamp_potion_shop": {"entrance": "MM_SWAMP_FROM_POTION_SHOP"},
+			"swamp_potion_shop": {"entrance": "MM_POTION_SHOP"},
 			"kotake_reward": {"and": [{"macro": "swamp_potion_shop"},
 									{"or": [{"macro": "has_day1_mm"},
 											{"macro": "has_night1_mm"}]},
