@@ -803,6 +803,7 @@ func _populate_place_fields() -> void:
 	for p in gps_places:
 		var nm := str(p.get("name", "")).strip_edges()
 		if nm == "": continue
+		if p.get("hidden", false): continue
 		if not _is_place_visible(nm): continue
 		var g := _place_game(p)
 		var r := _place_region(p)
