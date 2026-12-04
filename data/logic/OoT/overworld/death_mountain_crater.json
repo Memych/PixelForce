@@ -263,7 +263,7 @@
 																		{"macro": "can_use_giant_wallet_oot", "param": "shopPriceDeathMountainCraterGrottoScrubRight"},
 																		{"macro": "can_use_collosal_wallet_oot", "param": "shopPriceDeathMountainCraterGrottoScrubRight"},
 																		{"macro": "can_use_bottomless_wallet_oot", "param": "shopPriceDeathMountainCraterGrottoScrubRight"}]}]},
-			"Death Mountain Crater Scrub Grotto Hive": {"and": [{"macro": "death_mountain_crater_generic_grotto"},
+			"Death Mountain Crater Scrub Grotto Hive": {"and": [{"macro": "death_mountain_crater_scrub_grotto"},
 																{"macro": "can_break_beehive_high_oot"}]},
 			"Great Fairy Magic Upgrade 2": {"and": [{"macro": "fairy_fountain_double_magic"},
 													{"song_event": "SONG_EVENT_GREAT_FAIRY_UPGRADE_MAGIC2"}]}
