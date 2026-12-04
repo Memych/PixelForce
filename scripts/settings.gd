@@ -31,6 +31,7 @@ const LOGIC_ONLY_DEFAULTS: Dictionary = {
 	"erGanonTower": false,
 	"erBeneathWell": false,
 	"erPirateFortress": false,
+	"erPiratesWorld": false,
 	"erSecretShrine": false,
 	"erIkanaCastle": false,
 	"erIndoorsExtra": false,
@@ -50,6 +51,36 @@ const LOGIC_ONLY_DEFAULTS: Dictionary = {
 	"autoInvert": "never",
 	"erIndoorsGameLinks": false,
 }
+
+var _canonical_keys: Dictionary = {}
+
+func _logic_only_type(key: String) -> String:
+	match typeof(LOGIC_ONLY_DEFAULTS[key]):
+		TYPE_BOOL: return "boolean"
+		TYPE_INT, TYPE_FLOAT: return "number"
+		TYPE_ARRAY: return "set"
+		TYPE_DICTIONARY: return "special_cond"
+		TYPE_STRING: return "enum"
+	return ""
+
+func _rebuild_key_registry() -> void:
+	_canonical_keys.clear()
+	for s in all_settings:
+		var k: String = str(s["key"])
+		_canonical_keys[k.to_lower()] = k
+	for k in LOGIC_ONLY_DEFAULTS:
+		var lk: String = str(k).to_lower()
+		if not _canonical_keys.has(lk):
+			_canonical_keys[lk] = str(k)
+
+func _canonical_key(key: String) -> String:
+	if _canonical_keys.is_empty():
+		_rebuild_key_registry()
+	var clean: String = key.strip_edges()
+	var lk: String = clean.to_lower()
+	if _canonical_keys.has(lk):
+		return str(_canonical_keys[lk])
+	return clean
 
 func _get_current_world() -> int:
 	if _item_tracker_cache and "current_world" in _item_tracker_cache:
@@ -164,8 +195,8 @@ var _applying_bulk: bool = false
 func apply_saved_settings(saved_settings: Dictionary) -> void:
 	_applying_bulk = true
 	for key in saved_settings:
-		current_settings[key] = _normalize_dict_keys(saved_settings[key])
-	
+		var canon: String = _canonical_key(str(key))
+		current_settings[canon] = _normalize_dict_keys(saved_settings[key])
 	for setting in all_settings:
 		if setting.get("category", "") != "locations_prices":
 			continue
@@ -184,7 +215,6 @@ func apply_saved_settings(saved_settings: Dictionary) -> void:
 				val_for_world = saved_val
 			if _is_price_user_modified(setting, val_for_world):
 				_price_shown_once[setting_key + "|" + str(world)] = true
-	
 	_normalize_price_values_to_mode()
 	display_settings()
 	_applying_bulk = false
@@ -256,6 +286,15 @@ func apply_log_settings(spoiler_settings: Dictionary, world_flags: Dictionary, _
 			for opt in s.get("values", []):
 				possible_values.append(opt["value"])
 			setting_all_values[k] = possible_values
+
+	# Подмешиваем «логико-только» ключи в маппинг и типы
+	for lk in LOGIC_ONLY_DEFAULTS:
+		var lkey: String = str(lk).to_lower()
+		if not key_mapping.has(lkey):
+			key_mapping[lkey] = str(lk)
+		if not setting_types.has(lkey):
+			setting_types[lkey] = _logic_only_type(str(lk))
+
 	var mode = current_settings.get("mode", "single")
 	if norm_spoiler.has("mode"):
 		mode = str(norm_spoiler["mode"]).to_lower()
@@ -266,6 +305,26 @@ func apply_log_settings(spoiler_settings: Dictionary, world_flags: Dictionary, _
 		current_settings["players"] = players
 	if str(mode).to_lower() != "multi":
 		players = 1
+
+	# Отмечаем, какие «логико-только» ключи пришли из лога.
+	# Чего нет — возвращаем к дефолту (иначе тянутся устаревшие значения).
+	var provided: Dictionary = {}
+	for k in norm_spoiler:
+		provided[str(k).to_lower()] = true
+	for k in norm_special:
+		provided[str(k).to_lower()] = true
+	for wf_key in world_flags:
+		var wf_val = world_flags[wf_key]
+		if wf_val is Dictionary:
+			for k in wf_val:
+				provided[str(k).to_lower()] = true
+		else:
+			provided[str(wf_key).to_lower()] = true
+	for lk in LOGIC_ONLY_DEFAULTS:
+		var lkey: String = str(lk).to_lower()
+		if not provided.has(lkey):
+			current_settings[str(lk)] = LOGIC_ONLY_DEFAULTS[lk]
+
 	for lower_key in norm_spoiler.keys():
 		if lower_key == "mode" or lower_key == "players":
 			continue
@@ -279,6 +338,7 @@ func apply_log_settings(spoiler_settings: Dictionary, world_flags: Dictionary, _
 			current_settings[original_key] = per_world
 		else:
 			current_settings[original_key] = val
+
 	var normalized_world_flags = {}
 	for wf_key in world_flags.keys():
 		var wf_val = world_flags[wf_key]
@@ -289,25 +349,28 @@ func apply_log_settings(spoiler_settings: Dictionary, world_flags: Dictionary, _
 				if not normalized_world_flags.has(i):
 					normalized_world_flags[i] = {}
 				normalized_world_flags[i][wf_key] = wf_val
+
 	for world_id in normalized_world_flags.keys():
 		var world_data = normalized_world_flags[world_id]
 		for key in world_data.keys():
 			var lower_key = str(key).to_lower()
 			var original_key = key_mapping.get(lower_key, key)
+			var setting_type = setting_types.get(lower_key, "")
+			var value = _convert_log_value(world_data[key], setting_type, setting_all_values.get(lower_key, []))
 			if current_settings.has(original_key):
-				var setting_type = setting_types.get(lower_key, "")
-				var value = _convert_log_value(world_data[key], setting_type, setting_all_values.get(lower_key, []))
 				if typeof(current_settings.get(original_key)) == TYPE_DICTIONARY:
 					current_settings[original_key][world_id] = value
 				else:
+					var base_default: Variant = 0
+					if setting_type == "set":
+						base_default = []
+					base_default = LOGIC_ONLY_DEFAULTS.get(original_key, base_default)
 					var per_player_dict = {}
 					for i in range(1, players + 1):
-						if setting_type == "set":
-							per_player_dict[i] = []
-						else:
-							per_player_dict[i] = 0
+						per_player_dict[i] = base_default
 					per_player_dict[world_id] = value
 					current_settings[original_key] = per_player_dict
+
 	for lower_key in norm_special:
 		var original_key = key_mapping.get(lower_key, lower_key)
 		if current_settings.has(original_key):
@@ -342,6 +405,7 @@ func load_settings() -> void:
 	if error != OK:
 		return
 	all_settings = json.get_data()
+	_rebuild_key_registry()
 	var mode = current_settings.get("mode", "single")
 	var players = _get_players_count()
 	if str(mode).to_lower() != "multi":
@@ -1503,7 +1567,8 @@ func load_saved_settings() -> void:
 	if save_data.has("settings"):
 		var saved_settings = save_data["settings"]
 		for key in saved_settings:
-			current_settings[key] = _normalize_dict_keys(saved_settings[key])
+			var canon: String = _canonical_key(str(key))
+			current_settings[canon] = _normalize_dict_keys(saved_settings[key])
 	if save_data.has("price_shown_once"):
 		_price_shown_once = save_data["price_shown_once"]
 	if not all_settings.is_empty():
@@ -1526,21 +1591,24 @@ func reset_to_defaults() -> void:
 			current_settings[key] = per_player_dict
 		else:
 			current_settings[key] = default_value
+	for key in LOGIC_ONLY_DEFAULTS:
+		current_settings[key] = LOGIC_ONLY_DEFAULTS[key]
 	var map_tab = get_tree().get_first_node_in_group("map_tab")
 	if map_tab and map_tab.has_method("refresh_jp_layout_visibility"):
 		map_tab.refresh_jp_layout_visibility()
 	_normalize_price_values_to_mode()
 	display_settings()
+	LogicEvaluator.clear_cache(true)
 	save_settings_to_file()
-	for key in LOGIC_ONLY_DEFAULTS:
-		current_settings[key] = LOGIC_ONLY_DEFAULTS[key]
 
 func get_setting_value(key: String) -> Variant:
-	return current_settings.get(key, null)
+	var canon: String = _canonical_key(key)
+	return current_settings.get(canon, null)
 
 func set_setting_value(key: String, value: Variant) -> bool:
-	if current_settings.has(key):
-		current_settings[key] = value
+	var canon: String = _canonical_key(key)
+	if current_settings.has(canon):
+		current_settings[canon] = value
 		return true
 	return false
 
