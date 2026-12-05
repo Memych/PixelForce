@@ -8,7 +8,11 @@
 													{"macro": "has_zora_tunic_mm"}]}]},
 									{"or": [{"macro": "has_seahorse"},
 											{"setting": "MM_NO_SEAHORSE", "value": true}]}]},
-			"pinnacle_rock_water_void": {"macro": "pinnacle_rock"}
+			"pinnacle_rock_water_void": {"or": [{"macro": "pinnacle_rock"},
+												{"and": [{"macro": "pinnacle_rock_entrance"},
+														{"or": [{"macro": "has_bronze_scale_mm"},
+																{"macro": "has_zora_mask_mm"},
+																{"macro": "has_iron_boots_mm"}]}]}]}
 			},
 	"loc": {
 			"Pinnacle Rock Chest 1": {"and": [{"macro": "pinnacle_rock"},
