@@ -6730,7 +6730,7 @@
 	"locations": ["Dodongo Cavern Boss Chest"],
 	"region": "Dodongo's Cavern", "subregion": "Boss Room",
 	"x": 336, "y": 127, "size": 32,
-	"image": "res://images/marks/grass.png", "overlay_image": ""},
+	"image": "res://images/marks/chest.png", "overlay_image": ""},
 	
 	{"game": "OoT", "marker_name": "Heart Container",
 	"locations": ["Dodongo Cavern Boss Container"],
