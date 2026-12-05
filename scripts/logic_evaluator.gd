@@ -43,6 +43,8 @@ const MM_SONG_EVENTS_SET: Dictionary = {
 	"SONG_EVENT_HEALING_POEHUT": true, "SONG_EVENT_HEALING_PAMELA_FATHER": true, "SONG_EVENT_STORMS_COMPOSER": true,
 	"SONG_EVENT_CLOCK_TOWER_ROOF": true
 }
+var _boss_door_markers: Dictionary = {}
+var _boss_door_index_built: bool = false
 const BOSS_KILL_MACROS: Dictionary = {
 	"OOT_BOSS_DEKU_TREE": "can_kill_queen_gohma_oot",
 	"OOT_BOSS_DODONGO_CAVERN": "can_kill_king_dodongo_oot",
@@ -2126,19 +2128,7 @@ func _evaluate_logic(
 				return true
 			return false
 		if condition.has("boss"):
-			_record_dep(ctx, "reach:" + str(world))
-			var boss_code: String = str(condition["boss"]).strip_edges()
-			if boss_code.is_empty():
-				return false
-			if not _is_code_available(boss_code, world):
-				return false
-			var target_code: String = _resolve_code(boss_code, world)
-			var kill_macro: String = BOSS_KILL_MACROS.get(target_code, "")
-			if kill_macro.is_empty():
-				kill_macro = BOSS_KILL_MACROS.get(boss_code, "")
-			if kill_macro.is_empty():
-				return false
-			return _eval_macro_node(kill_macro, world, age_context, "", ctx, blur_mode)
+			return _evaluate_boss_condition(condition, world, age_context, ctx, blur_mode)
 		if condition.has("game"):
 			_record_dep(ctx, "reach:" + str(world))
 			return is_game_reachable(str(condition["game"]), world)
@@ -2301,3 +2291,54 @@ func get_rule_for_code(code: String) -> Dictionary:
 
 func is_code_in_reach(code: String, world: int) -> bool:
 	return _codes_for_world(world).has(code.strip_edges())
+
+func _ensure_boss_door_index() -> void:
+	if _boss_door_index_built:
+		return
+	_boss_door_markers.clear()
+	for marker_variant in _entrance_markers_cache:
+		if not (marker_variant is Dictionary):
+			continue
+		var marker: Dictionary = marker_variant
+		var mname: String = str(marker.get("marker_name", "")).strip_edges()
+		if mname.is_empty():
+			continue
+		for e in _as_array(marker.get("entrance", [])):
+			var c: String = str(e).strip_edges()
+			if c.is_empty():
+				continue
+			if not _boss_door_markers.has(c):
+				_boss_door_markers[c] = []
+			if not _boss_door_markers[c].has(mname):
+				_boss_door_markers[c].append(mname)
+	_boss_door_index_built = true
+
+func _boss_door_reached(door_code: String, arena_code: String, world: int) -> bool:
+	_ensure_boss_door_index()
+	var doors: Array = _boss_door_markers.get(door_code, [])
+	if doors.is_empty():
+		return _is_code_available(arena_code, world)
+	var reached: Dictionary = _markers_for_world(world)
+	for m in doors:
+		if reached.has(str(m).strip_edges()):
+			return true
+	return false
+
+func _boss_kill_macro(door_code: String, arena_code: String) -> String:
+	var m: String = str(BOSS_KILL_MACROS.get(arena_code, ""))
+	if m.is_empty():
+		m = str(BOSS_KILL_MACROS.get(door_code, ""))
+	return m
+
+func _evaluate_boss_condition(condition: Dictionary, world: int, age_context: String, ctx: Dictionary, blur_mode: int) -> bool:
+	_record_dep(ctx, "reach:" + str(world))
+	var door_code: String = str(condition["boss"]).strip_edges()
+	if door_code.is_empty():
+		return false
+	var arena_code: String = _resolve_code(door_code, world)
+	if not _boss_door_reached(door_code, arena_code, world):
+		return false
+	var kill_macro: String = _boss_kill_macro(door_code, arena_code)
+	if kill_macro.is_empty():
+		return false
+	return _eval_macro_node(kill_macro, world, age_context, "", ctx, blur_mode)
