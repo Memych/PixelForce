@@ -5827,7 +5827,7 @@
 	{"game": "OoT", "marker_name": "GS Song of Time Blocks",
 	"locations": ["MQ Deku Tree GS Song of Time Blocks"],
 	"region": "Deku Tree", "subregion": "Larva Room",
-	"x": 742, "y": 635, "size": 32,
+	"x": 754, "y": 236, "size": 32,
 	"image": "res://images/tokens/gold.png", "overlay_image": "res://images/marks_cond/master_quest.png"},
 	
 	{"game": "OoT", "marker_name": "Grass Gravestone Room 1",
