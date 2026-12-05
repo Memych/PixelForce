@@ -77,6 +77,11 @@ const REACH_CONDITION_KEYS: Array = [
 	"mask_group", "special_condition"
 ]
 
+const AGE_FLAG_CHILD: int = 1
+const AGE_FLAG_ADULT: int = 2
+
+var _macro_age_flags: Dictionary = {}
+
 const AGE_CHANGE_DISABLED: Dictionary = {
 	"kokiri_forest_soil_fairies": true,
 	"kokiri_forest_child": true,
@@ -871,7 +876,7 @@ func _eval_macro_node(
 	_macro_in_progress[cache_key] = true
 	var is_div: bool = _div_macros.has(mname)
 	var child_ctx := {"commit": bool(ctx.commit), "deps": {}, "local": ctx.local,
-		"div_body": is_div, "no_age_transfer": no_transfer}
+		"div_body": true, "no_age_transfer": no_transfer}
 	var res: bool = false
 	var macros: Dictionary = _get_normalized_macros()
 	if macros.has(mname):
@@ -1068,6 +1073,7 @@ func _clear_cache_internal(full_reset: bool = false) -> void:
 		_build_macro_to_targets(_ent_rules, _macro_to_markers)
 		_build_macro_to_targets(_qj_rules, _macro_to_markers)
 		_build_macro_reach_deps()
+		_macro_age_flags.clear()
 	else:
 		for entry in _macro_cache.values():
 			entry["valid"] = false
@@ -2026,20 +2032,22 @@ func _contains_macro(v: Variant, target: String) -> bool:
 	return false
 
 func _branch_age_context(conjuncts: Array, inherited: String) -> String:
-	var has_child := false
-	var has_adult := false
+	var flags: int = 0
 	for sub in conjuncts:
 		if sub is Dictionary and sub.has("macro"):
-			var mn := str(sub["macro"]).strip_edges()
-			if mn == "is_child_oot" or mn == "is_child_mm":
-				has_child = true
-			elif mn == "is_adult_oot" or mn == "is_adult_mm":
-				has_adult = true
-	if has_child and has_adult:
+			var mn: String = str(sub["macro"]).strip_edges()
+			var direct: int = _age_macro_flag(mn)
+			if direct != 0:
+				flags |= direct
+			else:
+				flags |= _collect_macro_age_flags(mn)
+		if flags == (AGE_FLAG_CHILD | AGE_FLAG_ADULT):
+			break
+	if flags == (AGE_FLAG_CHILD | AGE_FLAG_ADULT):
 		return "any"
-	if has_child:
+	if (flags & AGE_FLAG_CHILD) != 0:
 		return "child"
-	if has_adult:
+	if (flags & AGE_FLAG_ADULT) != 0:
 		return "adult"
 	return inherited
 
@@ -2342,3 +2350,52 @@ func _evaluate_boss_condition(condition: Dictionary, world: int, age_context: St
 	if kill_macro.is_empty():
 		return false
 	return _eval_macro_node(kill_macro, world, age_context, "", ctx, blur_mode)
+
+func _age_macro_flag(mname: String) -> int:
+	match mname:
+		"is_child_oot", "is_child_mm":
+			return AGE_FLAG_CHILD
+		"is_adult_oot", "is_adult_mm":
+			return AGE_FLAG_ADULT
+	return 0
+
+func _variant_age_flags(v: Variant, state: Dictionary) -> int:
+	if not (v is Dictionary):
+		return 0
+	var d: Dictionary = v
+	if d.has("macro"):
+		var mn: String = str(d["macro"]).strip_edges()
+		var direct: int = _age_macro_flag(mn)
+		if direct != 0:
+			return direct
+		return _macro_age_flags_inner(mn, state)
+	if d.has("and"):
+		var flags: int = 0
+		for sub in _as_array(d["and"]):
+			flags |= _variant_age_flags(sub, state)
+		return flags
+	return 0
+
+func _macro_age_flags_inner(mname: String, state: Dictionary) -> int:
+	if mname.is_empty():
+		return 0
+	if _macro_age_flags.has(mname):
+		return int(_macro_age_flags[mname])
+	var seen: Dictionary = state["seen"]
+	if seen.has(mname):
+		state["cycle"] = true
+		return 0
+	var body: Variant = _get_normalized_macros().get(mname, null)
+	if body == null:
+		return 0
+	seen[mname] = true
+	var flags: int = _variant_age_flags(body, state)
+	seen.erase(mname)
+	if not bool(state["cycle"]):
+		_macro_age_flags[mname] = flags
+	return flags
+
+func _collect_macro_age_flags(mname: String) -> int:
+	if _macro_age_flags.has(mname):
+		return int(_macro_age_flags[mname])
+	return _macro_age_flags_inner(mname, {"seen": {}, "cycle": false})
