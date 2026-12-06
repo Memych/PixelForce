@@ -871,12 +871,8 @@ func _eval_macro_node(
 	var mm_in_div: bool = bool(ctx.get("mm_in_div", false))
 
 	var clock_slot: String = _mm_clock_slot(mname)
-	if clock_slot != "" and mm_time != "":
-		var slot_ok: bool
-		if mm_in_div:
-			slot_ok = _mm_slot_index(clock_slot) <= _mm_slot_index(mm_time)
-		else:
-			slot_ok = clock_slot == mm_time
+	if clock_slot != "" and mm_time != "" and mm_in_div:
+		var slot_ok: bool = _mm_slot_index(clock_slot) <= _mm_slot_index(mm_time)
 		if not slot_ok:
 			return false
 
