@@ -58,6 +58,12 @@
 			"ganon_castle_tower_boss": {"macro": "ganon_castle_tower_final_staircase"}
 			},
 	"loc": {
+			"Ganon Castle Boss Key": {"and": [{"macro": "ganon_castle_tower_stalfos_room"},
+											{"macro": "has_soul_stalfos"},
+											{"or": [{"macro": "has_kokiri_sword_oot"},
+													{"macro": "has_master_sword_oot"},
+													{"macro": "has_biggoron_sword_oot"},
+													{"macro": "has_great_fairy_sword_oot"}]}]},
 			"Ganon Tower Pot 01": {"macro": "ganon_castle_tower_lower_arena"},
 			"Ganon Tower Pot 02": {"macro": "ganon_castle_tower_lower_arena"},
 			"Ganon Tower Pot 03": {"macro": "ganon_castle_tower_lower_arena"},
