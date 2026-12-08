@@ -3113,14 +3113,14 @@
 	"entrance": ["MM_GROTTO_EXIT_JP_CLIMB_LEFT"],
 	"exit": ["MM_GROTTO_JP_CLIMB_LEFT"],
 	"region": "Deku Palace", "subregion": "JP Climb Grotto",
-	"x": 192, "y": 694, "size": 32,
+	"x": 204, "y": 269, "size": 32,
 	"image": "res://images/marks/entrances/overworld.png", "overlay_image": "res://images/marks_cond/jp_layout.png"},
 	
 	{"game": "MM", "marker_name": "JP Climb Grotto (Right) → Deku Palace",
 	"entrance": ["MM_GROTTO_EXIT_JP_CLIMB_RIGHT"],
 	"exit": ["MM_GROTTO_JP_CLIMB_RIGHT"],
 	"region": "Deku Palace", "subregion": "JP Climb Grotto",
-	"x": 204, "y": 269, "size": 32,
+	"x": 192, "y": 694, "size": 32,
 	"image": "res://images/marks/entrances/overworld.png", "overlay_image": "res://images/marks_cond/jp_layout.png"},
 	
 	
