@@ -12,6 +12,7 @@
 							{"macro": "back_alley"},
 							{"entrance": "OOT_MARKET_FROM_BOWLING"},
 							{"entrance": "OOT_MARKET_FROM_ARCHERY"},
+							{"entrance": "OOT_MARKET_FROM_TREASURE_GAME"},
 							{"entrance": "OOT_MARKET_FROM_TEMPLE_OF_TIME_ENTRYWAY"}]},
 			"market_grass": {"and": [{"macro": "market"},
 									{"macro": "is_child_oot"},
