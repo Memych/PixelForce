@@ -572,6 +572,8 @@ func _build_rule_dependencies() -> void:
 		_scan_rule_for_reach_deps(_ent_rules[key])
 	for key in _qj_rules.keys():
 		_scan_rule_for_reach_deps(_qj_rules[key])
+	for mkey in _macros_source.keys():
+		_scan_rule_for_reach_deps(_macros_source[mkey])
 	if not _item_to_loc_built:
 		_item_to_locations.clear()
 		for key in _loc_rules.keys():
@@ -876,8 +878,13 @@ func _eval_macro_node(
 		if not slot_ok:
 			return false
 
-	var cache_key: String = "%d|%s|%s|%s|%d|%d|%d|%s|%d" % [world, mname, age_context, param_value, blur_mode,
-		1 if no_transfer else 0, 1 if explicit_tt else 0, mm_time, 1 if mm_in_div else 0]
+	var lock_age: bool = bool(ctx.get("lock_age", false))
+	var exclude_codes: Dictionary = ctx.get("exclude_codes", {})
+	var has_exclude: bool = not exclude_codes.is_empty()
+
+	var cache_key: String = "%d|%s|%s|%s|%d|%d|%d|%s|%d|%d|%d" % [world, mname, age_context, param_value, blur_mode,
+		1 if no_transfer else 0, 1 if explicit_tt else 0, mm_time, 1 if mm_in_div else 0,
+		1 if lock_age else 0, 1 if has_exclude else 0]
 	if ctx.local.has(cache_key):
 		_record_dep(ctx, "macro:" + cache_key)
 		return bool(ctx.local[cache_key])
@@ -910,7 +917,7 @@ func _eval_macro_node(
 	if macros.has(mname):
 		var macro_def: Variant = macros[mname]
 		if not param_value.is_empty():
-			macro_def = _substitute_in_variant(macro_def, "PRICE_SETTING", param_value)
+			macro_def = _substitute_in_variant(macro_def, "__PRICE_SETTING__", param_value)
 		var inner_tt: bool = explicit_tt or _contains_macro(macro_def, "can_time_travel_song_of_time")
 		child_ctx["explicit_tt"] = inner_tt
 		res = _evaluate_logic(macro_def, world, age_context, child_ctx, blur_mode)
