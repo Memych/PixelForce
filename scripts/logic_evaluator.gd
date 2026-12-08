@@ -1604,7 +1604,14 @@ func _run_fixed_point_async(world: int, gen: int) -> void:
 		if _world_gen(world) != gen:
 			return
 		if not added:
-			break
+			var ages_grew: bool = await _relax_code_ages_pass(world, gen)
+			if _world_gen(world) != gen:
+				return
+			if not ages_grew:
+				break
+			_blur_cache.clear()
+			await get_tree().process_frame
+			continue
 		_blur_cache.clear()
 		for c_variant in new_codes:
 			var c: String = str(c_variant)
@@ -1733,14 +1740,12 @@ func _try_activate_marker(m: String, world: int, queue: Array, processed: Dictio
 	var entrance_blur: int = int(modes[0])
 	var logic_blur: int = BLUR_NONE
 	var entrance_valid: bool = false
-	var grant_code: String = ""
 	if rule.is_empty():
 		var codes: Array = _marker_entr_codes.get(m, [])
 		for c_variant in codes:
 			var c: String = str(c_variant).strip_edges()
 			if _rc_codes_by_world[world].has(c):
 				entrance_valid = true
-				grant_code = c
 				break
 		if not entrance_valid:
 			return false
@@ -1757,54 +1762,14 @@ func _try_activate_marker(m: String, world: int, queue: Array, processed: Dictio
 				if not l.is_empty() and not _evaluate_logic(l, world, "any", ctx, entrance_blur):
 					continue
 				entrance_valid = true
-				grant_code = c
 				break
 		if not entrance_valid:
 			return false
-	if rule.has("logic"):
-		if not _evaluate_logic_by_age(rule["logic"], world, "any", ctx, logic_blur):
-			return false
+		if rule.has("logic"):
+			if not _evaluate_logic_by_age(rule["logic"], world, "any", ctx, logic_blur):
+				return false
 	processed[m] = true
-
-	var src: String = _get_marker_source(m)
-	var exclude: Dictionary = {}
-	if src != "":
-		for other in _marker_entr_codes.keys():
-			if _get_marker_source(other) == src:
-				for oc in _marker_entr_codes[other]:
-					exclude[str(oc)] = true
-
-	var ages: Dictionary = {"child": true, "adult": true}
-	var explicit_tt: bool = bool(ctx.get("explicit_tt", false))
-
-	if rule.has("logic") and _variant_has_age_gate(rule["logic"], {}):
-		var la: Dictionary = _eval_age_set(rule["logic"], world, explicit_tt, logic_blur, exclude)
-		if not la.is_empty():
-			ages = la
-		else:
-			var af: int = _variant_arrival_flags(rule["logic"])
-			if af == AGE_FLAG_CHILD:
-				ages = {"child": true}
-			elif af == AGE_FLAG_ADULT:
-				ages = {"adult": true}
-
-	if grant_code != "":
-		var req_logic: Dictionary = {}
-		for req in reqs:
-			if str(req[0]) == grant_code:
-				req_logic = req[1]
-				break
-		if not req_logic.is_empty() and _variant_has_age_gate(req_logic, {}):
-			var ra: Dictionary = _eval_age_set(req_logic, world, explicit_tt, logic_blur, exclude)
-			if not ra.is_empty():
-				ages = _intersect_ages(ages, ra)
-		var ca: Dictionary = _code_ages(world, grant_code)
-		if not ca.is_empty():
-			ages = _intersect_ages(ages, ca)
-
-	if ages.is_empty():
-		ages = {"child": true, "adult": true}
-
+	var ages: Dictionary = _compute_marker_ages(m, world, {})
 	for e_variant in _marker_entr_codes.get(m, []):
 		var e: String = str(e_variant)
 		if not _rc_code_ages_by_world[world].has(e):
@@ -1815,6 +1780,109 @@ func _try_activate_marker(m: String, world: int, queue: Array, processed: Dictio
 	_why_marker_by_world[world][m] = "reqs_met"
 	queue.append(["marker", m])
 	return true
+
+func _compute_marker_ages(m: String, world: int, exclude_cache: Dictionary) -> Dictionary:
+	var rule: Dictionary = _get_marker_rule(m)
+	var reqs: Array = _marker_reqs.get(m, [])
+	var ctx: Dictionary = _make_eval_ctx(false)
+	ctx["explicit_tt"] = _contains_macro(rule.get("logic", {}), "can_time_travel_song_of_time")
+	var modes: Array = _blur_modes(world, ctx)
+	var entrance_blur: int = int(modes[0])
+	var grant_code: String = ""
+	if rule.is_empty():
+		for c_variant in _marker_entr_codes.get(m, []):
+			var c: String = str(c_variant).strip_edges()
+			if _rc_codes_by_world[world].has(c):
+				grant_code = c
+				break
+	else:
+		for req in reqs:
+			var c2: String = str(req[0])
+			if not _is_code_available(c2, world):
+				continue
+			var l: Dictionary = req[1]
+			if not l.is_empty() and not _evaluate_logic(l, world, "any", ctx, entrance_blur):
+				continue
+			grant_code = c2
+			break
+		if not reqs.is_empty() and grant_code == "":
+			return {}
+	var src: String = _get_marker_source(m)
+	var exclude: Dictionary = {}
+	if src != "":
+		if exclude_cache.has(src):
+			exclude = exclude_cache[src]
+		else:
+			for other in _marker_entr_codes.keys():
+				if _get_marker_source(other) == src:
+					for oc in _marker_entr_codes[other]:
+						exclude[str(oc)] = true
+			exclude_cache[src] = exclude
+	var ages: Dictionary = {"child": true, "adult": true}
+	var explicit_tt: bool = bool(ctx.get("explicit_tt", false))
+	if rule.has("logic") and _variant_has_age_gate(rule["logic"], {}):
+		var la: Dictionary = _eval_age_set(rule["logic"], world, explicit_tt, BLUR_NONE, exclude)
+		if not la.is_empty():
+			ages = la
+		else:
+			var af: int = _variant_arrival_flags(rule["logic"])
+			if af == AGE_FLAG_CHILD:
+				ages = {"child": true}
+			elif af == AGE_FLAG_ADULT:
+				ages = {"adult": true}
+	if grant_code != "":
+		var req_logic: Dictionary = {}
+		for req in reqs:
+			if str(req[0]) == grant_code:
+				req_logic = req[1]
+				break
+		if not req_logic.is_empty() and _variant_has_age_gate(req_logic, {}):
+			var ra: Dictionary = _eval_age_set(req_logic, world, explicit_tt, BLUR_NONE, exclude)
+			if not ra.is_empty():
+				ages = _intersect_ages(ages, ra)
+		var ca: Dictionary = _code_ages(world, grant_code)
+		if not ca.is_empty():
+			ages = _intersect_ages(ages, ca)
+	if ages.is_empty():
+		ages = {"child": true, "adult": true}
+	return ages
+
+func _relax_code_ages_pass(world: int, gen: int) -> bool:
+	if _world_gen(world) != gen:
+		return false
+	var exclude_cache: Dictionary = {}
+	var grew: bool = false
+	_internal_reach_eval = true
+	var last_yield: int = Time.get_ticks_msec()
+	for m_key in _rc_markers_by_world[world].keys():
+		var m: String = str(m_key)
+		var rule: Dictionary = _get_marker_rule(m)
+		if rule.is_empty():
+			continue
+		var reqs: Array = _marker_reqs.get(m, [])
+		if reqs.is_empty() and (not rule.has("logic") or not _variant_has_age_gate(rule["logic"], {})):
+			continue
+		var ages: Dictionary = _compute_marker_ages(m, world, exclude_cache)
+		for e_variant in _marker_entr_codes.get(m, []):
+			var e: String = str(e_variant)
+			if not _rc_code_ages_by_world[world].has(e):
+				_rc_code_ages_by_world[world][e] = {}
+			for age in ages:
+				if not _rc_code_ages_by_world[world][e].has(age):
+					_rc_code_ages_by_world[world][e][age] = true
+					grew = true
+		if Time.get_ticks_msec() - last_yield > REACH_SLICE_MS:
+			_internal_reach_eval = false
+			await get_tree().process_frame
+			if _world_gen(world) != gen:
+				return false
+			_ensure_graph(world)
+			_internal_reach_eval = true
+			last_yield = Time.get_ticks_msec()
+	_internal_reach_eval = false
+	if grew:
+		_reach_changed[world] = true
+	return grew
 
 func _code_ages_for_world(world: int) -> Dictionary:
 	if _internal_reach_eval:
