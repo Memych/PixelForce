@@ -345,12 +345,12 @@
 			"Deku King Chamber (Cage) → Deku Palace": {"macro": "deku_palace_cage"},
 			"Beans Grotto → Deku Palace": {"macro": "deku_palace_beans_grotto"},
 			"JP Climb Grotto (Left) → Deku Palace": {"and": [{"macro": "jp_grotto_climb_left"},
-															{"setting": "jpLayouts", "value": {"not": ["DekuPalace"]}}]},
+															{"setting": "jpLayouts", "value": "DekuPalace"}]},
 			"JP Climb Grotto (Right) → Deku Palace": {"and": [{"macro": "jp_grotto_climb_right"},
-															{"setting": "jpLayouts", "value": {"not": ["DekuPalace"]}}]},
+															{"setting": "jpLayouts", "value": "DekuPalace"}]},
 			"JP Line Grotto (Start) → Deku Palace": {"and": [{"macro": "jp_grotto_line_start"},
-															{"setting": "jpLayouts", "value": {"not": ["DekuPalace"]}}]},
+															{"setting": "jpLayouts", "value": "DekuPalace"}]},
 			"JP Line Grotto (End) → Deku Palace": {"and": [{"macro": "jp_grotto_line_end"},
-														{"setting": "jpLayouts", "value": {"not": ["DekuPalace"]}}]}
+														{"setting": "jpLayouts", "value": "DekuPalace"}]}
 			}
 }
